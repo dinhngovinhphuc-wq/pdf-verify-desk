@@ -90,10 +90,17 @@ td:last-child,th:last-child{width:148px}#list .pill{padding:3px 6px}#checks #ris
 @media(max-width:700px){header{flex-wrap:wrap;height:auto;padding:10px;gap:5px}.brand{width:100%}#hint{font-size:11px}}
 </style><meta name="description" content="Free online tool to check invoice PDFs against Excel or CSV. Runs in your browser, files are not uploaded."></head>
 <body><div id="webbar" style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center;align-items:center;height:34px;background:#181818;color:#F0EBE2;font:13px system-ui,sans-serif">
-<span>Free web version: 12 invoices, 2 PDFs per batch. Files stay on your computer.</span>
+<span>Free web version: 50 invoices, 10 PDFs per batch. Files stay on your computer.</span>
 <a href="https://phucdinh8.gumroad.com/l/nlvzcg" target="_blank" rel="noopener" style="color:#FF684A;font-weight:700">Full version on Gumroad</a>
 <a href="https://ko-fi.com/s/06f54e4f51" target="_blank" rel="noopener" style="color:#FF684A;font-weight:700">Ko-fi</a></div>
-<header><div class="brand"><svg viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#4d47ce"/><path d="M9 8h13l5 5v15H9Z" stroke="white" stroke-width="1.9" stroke-linejoin="round"/><path d="M21 8v6h6M13 19l4 4 6-7" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>PDF Verify Desk <span class="pill">v0.3 Trial</span></div>
+<section style="background:#fff;border-bottom:1px solid #dce2ec;padding:28px 2.2vw 24px;text-align:center">
+<p style="font:700 clamp(24px,3.4vw,40px)/1.15 system-ui,sans-serif;letter-spacing:-1px;margin:0">The PDF says 1,280. The spreadsheet says 1,220.</p>
+<p style="color:#59687e;font-size:17px;margin:10px auto 0;max-width:640px">Free invoice reconciliation: check PDF invoices against Excel or CSV and see every mismatch next to the source. No sign-up. Files are not uploaded.</p>
+<p style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px 28px;margin:16px 0 0;font-size:15px"><span><b>1.</b> Import your Excel/CSV and PDFs</span><span><b>2.</b> Review the highlighted differences</span><span><b>3.</b> Export the checked report</span></p>
+<p style="margin:18px 0 0"><a href="#tool" style="display:inline-block;background:#4d47ce;color:#fff;text-decoration:none;font-weight:650;border-radius:9px;padding:11px 22px">Try it with sample data ↓</a></p>
+<p style="color:#59687e;font-size:13px;margin:10px 0 0">Desktop Chrome · searchable PDFs (no scans) · one invoice per page</p>
+</section><div id="tool"></div>
+<header><div class="brand"><svg viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#4d47ce"/><path d="M9 8h13l5 5v15H9Z" stroke="white" stroke-width="1.9" stroke-linejoin="round"/><path d="M21 8v6h6M13 19l4 4 6-7" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>PDF Verify Desk <span class="pill">v0.3 Free</span></div>
 <div class="sep narrow"></div><span class="tag narrow" id="offline"></span><div class="grow"></div>
 <button class="flat" id="history" title="Review history" aria-label="Review history" data-i="history"><span class="narrow">History</span></button>
 <button id="session">Session</button>
@@ -114,7 +121,7 @@ td:last-child,th:last-child{width:148px}#list .pill{padding:3px 6px}#checks #ris
 <section class="panel" id="queue"><div class="bar"><h3>Records</h3><span id="count" class="muted"></span><div class="grow"></div><select id="filter" aria-label="Filter records"><option value="">All records</option><option>Pending</option><option>Flagged</option><option>Verified</option><option>Differences</option><option>Manual checks</option><option>Warnings</option></select></div>
 <div class="scroll" id="scroll"><table><thead id="head"></thead><tbody id="list"></tbody></table><p class="muted" id="none" style="padding:16px" hidden>No records in this view.</p></div></section>
 </div>
-<footer><span id="hint">Trial · 12 records / 2 PDFs per batch</span><div class="grow"></div><button class="flat" id="help" data-i="keyboard"><span>Help &amp; samples</span></button></footer>
+<footer><span id="hint">Free · 50 records / 10 PDFs per batch</span><div class="grow"></div><button class="flat" id="help" data-i="keyboard"><span>Help &amp; samples</span></button></footer>
 </main>
 <dialog id="modal"><div class="bar"><h2 class="grow" id="title"></h2><button class="icon flat" data-i="close" id="close" aria-label="Close"></button></div><div id="content"></div></dialog>
 <div role="status" id="toast" hidden></div>
@@ -183,7 +190,7 @@ const pdfEngine=async()=>{const pdf=await import(scriptURL('pdfmain'));pdf.Globa
 let engine,docs=new Map(),cache=new Map(),headers,rows,ix,log,map,cols,dirty=false,view,activeDoc,scale,token=0,job,ready=false,ids=new Map(),started;
 const row=()=>rows[ix];
 function trialLimits(n,f){
- if(n>12||f>2)throw Error('Trial supports up to 12 invoice records and 2 PDF files per batch. Use the full edition for larger batches. No data was imported.');
+ if(n>50||f>10)throw Error('The free version supports up to 50 invoice records and 10 PDF files per batch. Use the full edition for larger batches. No data was imported.');
 }
 function start(data,files,mapping,name,demo=false){
  for(const old of cache.values())old.then(d=>d.destroy()).catch(()=>{});
@@ -199,7 +206,7 @@ function start(data,files,mapping,name,demo=false){
  if(data.saved){
  const d=data.saved;rows=d.rows;ix=d.ix;log=d.log;started=Date.now()-d.elapsed;$('filter').value=d.filter
  }
- $('hint').textContent=data.saved?'Resumed from checkpoint · Save again after changes':'Trial · 12 records / 2 PDFs per batch · Save via Session';
+ $('hint').textContent=data.saved?'Resumed from checkpoint · Save again after changes':'Free · 50 records / 10 PDFs per batch · Save via Session';
  recount();select(ix);scan()
 }
 function demo(){start(sample,new Map(Object.entries(sample.docs).map(([name,b])=>[name,new Blob([bytes(b)],{type:'application/pdf'})])),{id:0,file:6,page:7},'December invoices.csv',true)}
@@ -341,7 +348,7 @@ function mapping(data,files,name,opened){
  modal.close();start(data,files,{id,file,page,roles:rules,dateOrder:$('dateOrder').value,sequence:page===-2},name);started=opened}
 }
 $('import').onclick=()=>{const opened=Date.now();
- dialog('Import files','<p>Trial: up to 12 invoice records and 2 PDFs per batch. Choose a values-only Excel table or UTF-8 CSV and the original PDFs. Use one invoice per page with selectable text. No OCR. Files stay on this device.'+(dirty?' Export your changes first. Starting a new review replaces this session.':'')+'</p><label>Spreadsheet<input type="file" id="csv" accept=".xlsx,.csv,.tsv"></label><label>PDF documents<input type="file" id="pdf" multiple accept=".pdf"></label><div id="err" role="alert"></div><button class="primary" id="match">Match columns</button><button id="reset">Reload sample data</button>');
+ dialog('Import files','<p>Free: up to 50 invoice records and 10 PDFs per batch. Choose a values-only Excel table or UTF-8 CSV and the original PDFs. Use one invoice per page with selectable text. No OCR. Files stay on this device.'+(dirty?' Export your changes first. Starting a new review replaces this session.':'')+'</p><label>Spreadsheet<input type="file" id="csv" accept=".xlsx,.csv,.tsv"></label><label>PDF documents<input type="file" id="pdf" multiple accept=".pdf"></label><div id="err" role="alert"></div><button class="primary" id="match">Match columns</button><button id="reset">Reload sample data</button>');
  $('match').onclick=async()=>{try{
  let f=$('csv').files[0],pdfs=Array.from($('pdf').files);
  if(!f||!pdfs.length)throw Error('Choose a spreadsheet and at least one PDF.');
@@ -355,7 +362,7 @@ $('import').onclick=()=>{const opened=Date.now();
  $('reset').onclick=()=>{if(dirty&&!confirm('Discard this session and reload the sample?'))return;modal.close();demo()}
 };
 $('help').onclick=()=>{
- dialog('Shortcuts & help','<p><strong>Free trial:</strong> review up to 12 records and 2 PDF files per batch. All review, checkpoint and export tools work. No time limit. For larger batches, get the full edition.</p><p>Compare each record with its linked PDF. Edit any field directly. Click a field to see its source. Differences are suggestions. Verify the linked page before accepting. Manual checks include unsupported dates, scans and ambiguous labels. Text found means presence only. Use one invoice per page, ISO dates and amounts without symbols. Export Excel to keep a field-level exception log.</p>'+
+ dialog('Shortcuts & help','<p><strong>Free version:</strong> review up to 50 records and 10 PDF files per batch. All review, checkpoint and export tools work. No time limit. For larger batches, get the full edition.</p><p>Compare each record with its linked PDF. Edit any field directly. Click a field to see its source. Differences are suggestions. Verify the linked page before accepting. Manual checks include unsupported dates, scans and ambiguous labels. Text found means presence only. Use one invoice per page, ISO dates and amounts without symbols. Export Excel to keep a field-level exception log.</p>'+
  [['J / K','Next / previous record'],['V','Verify and advance'],['F','Flag with a note'],['S','Skip without changing status'],['Esc','Leave a field or close a dialog']].map(([k,v])=>'<div class="row"><kbd>'+k+'</kbd>'+v+'</div>').join('')+
  '<p>The link icon changes the PDF or page for one row. Browsing pages alone keeps the existing link. Progress counts verified and flagged records. Skip leaves pending rows open.</p><p>Use trusted PDFs and UTF-8 CSVs. No OCR. Session saves a private checkpoint. To resume, select that file and the same PDFs. No autosave. A report cannot restore a session.</p>'+
  '<button id="sampleCSV">Download original sample CSV</button>'+Object.keys(sample.docs).map((f,i)=>'<button id="pdf'+i+'">Download '+esc(f)+'</button>').join('')+'<details><summary>Software licenses</summary><pre style="white-space:pre-wrap;font-size:12px">'+esc($('licenses').textContent)+'</pre></details>');
